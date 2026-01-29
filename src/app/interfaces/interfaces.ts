@@ -12,4 +12,5 @@ export interface IPregunta {
   respuestasIncorrectas: string[];
   intentos: number;
   acierto: boolean;
+  usuarioRespuesta: string;
 }
