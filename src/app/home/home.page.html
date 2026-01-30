@@ -5,12 +5,18 @@
       <ion-avatar slot="start">
         <img [src]="galdera.logotipo" />
       </ion-avatar>
-      <ion-input placeholder="Erantzuna" [(ngModel)]="galdera.usuarioRespuesta"></ion-input>
-      <ion-button slot="end" color="primary" (click)="erantzunGaldera(galdera, galdera.usuarioRespuesta)">
+
+      <div style="flex: 1; margin-left: 10px;">
+        <span *ngFor="let fallo of galdera.respuestasIncorrectas" style="color: red; font-weight: bold;"> Txarto</span>
+        <span *ngIf="galdera.acierto" style="color: green; font-weight: bold;"> Ondo</span>
+      </div>
+
+      <ion-button slot="end" color="primary" (click)="erantzunGaldera(galdera)">
         Erantzun
       </ion-button>
     </ion-item>
   </ion-list>
+
   <ion-button expand="full" color="success" (click)="gordeGalderak()">
     Gorde galdetegia
   </ion-button>

@@ -33,7 +33,7 @@ export class CuestionarioService {
 
   private kargatuGalderak(): Observable<IPregunta[]> {
   return from(this.storageZerbitzua.getObject('galderak')).pipe(
-    map(stored => stored ?? []), // si stored es null, devuelve []
+    map(stored => stored ?? []), 
     tap((stored: IPregunta[]) => {
       if (stored.length > 0) {
         this.galderak = stored;
@@ -59,29 +59,44 @@ export class CuestionarioService {
   // 2.1- Restará el valor de los intentos
   // 2.2- Guardará el valor añadido en el array respuestasIncorrectas
 
-  public async erantzunGaldera(galdera: IPregunta, erantzuna: string) {
-  const zuzena = galdera.respuesta.toLowerCase() === erantzuna.toLowerCase();
-
-  if (zuzena) {
-    galdera.acierto = true;
-  } else {
-    galdera.acierto = false;
-    galdera.intentos = (galdera.intentos ?? 3) - 1;
-    galdera.respuestasIncorrectas.push(erantzuna);
-  }
-
+public async erantzunGaldera(galdera: IPregunta) {
   const alert = await this.alertCtrl.create({
-    header: 'Erantzuna',
-    message: zuzena 
-      ? 'Ondo erantzun duzu!' 
-      : `Ez duzu asmatu. Geratzen diren saiakerak: ${galdera.intentos}`,
-    buttons: ['Ados']
+    header: 'Zein marka da logotipo hau?',
+    inputs: [
+      {
+        name: 'erantzuna',
+        type: 'text',
+        placeholder: 'Kontuz ortografiarekin'
+      }
+    ],
+    buttons: [
+      {
+        text: 'Bidali',
+        handler: async (data) => {
+          const erantzuna: string = data.erantzuna ?? '';
+          const zuzena = galdera.respuesta.toLowerCase() === erantzuna.toLowerCase();
+
+          galdera.acierto = zuzena;
+          if (!zuzena) {
+            galdera.respuestasIncorrectas.push(erantzuna);
+          }
+
+          await this.storageZerbitzua.setObject('galderak', this.galderak);
+
+          const resultAlert = await this.alertCtrl.create({
+            header: 'Erantzuna',
+            message: zuzena ? 'Ondo erantzun duzu!' : 'Okerra!',
+            buttons: ['Ados']
+          });
+          await resultAlert.present();
+        }
+      }
+    ]
   });
 
   await alert.present();
-
-  await this.storageZerbitzua.setObject('galderak', this.galderak);
 }
+
 
   // Almacenar el array de preguntas en Storage
    
